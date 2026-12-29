@@ -39,3 +39,11 @@ test("a filter with fewer than two values is left out", () => {
   assert.deepStrictEqual(schema.indexFilters(groups, vocabulary).map((f) => f.id), ["year"]);
   assert.deepStrictEqual(schema.indexFilters([], vocabulary), []);
 });
+
+test("iOS and iPadOS are filtered as one platform", () => {
+  assert.deepStrictEqual(schema.entryPlatforms(["ios", "ipados", "web", "design"], vocabulary), ["ios", "web"]);
+  assert.deepStrictEqual(schema.entryPlatforms(["ipados"], vocabulary), ["ios"]);
+  const groups = [{ id: "product", label: "Products", entries: [entry("2026", ["ipados"]), entry("2026", ["web"])] }];
+  const [platform] = schema.indexFilters(groups, vocabulary);
+  assert.deepStrictEqual(platform.options, [{ value: "web", label: "Web" }, { value: "ios", label: "iOS / iPadOS" }]);
+});

@@ -97,9 +97,19 @@ function entryDateText(value) {
   return MONTHS[Number(month) - 1] ? `${MONTHS[Number(month) - 1]} ${year}` : year;
 }
 
-// The entry's tags that name a platform.
+// Platforms the index filters as one: the first tag stands for them all.
+const FILTERED_TOGETHER = [["ios", "ipados"]];
+
+// The platforms an entry is filtered by, from its tags.
 function entryPlatforms(entryTags, vocabulary) {
-  return (entryTags || []).map(String).filter((tag) => vocabulary.get(tag)?.group === "platform");
+  const platforms = (entryTags || []).map(String).filter((tag) => vocabulary.get(tag)?.group === "platform");
+  return [...new Set(platforms.map((tag) => FILTERED_TOGETHER.find((set) => set.includes(tag))?.[0] || tag))];
+}
+
+// A platform's label in the filters: "iOS / iPadOS" for ones filtered as one.
+function platformLabel(tag, vocabulary) {
+  const set = FILTERED_TOGETHER.find(([first]) => first === tag) || [tag];
+  return set.map((t) => vocabulary.get(t)?.label).filter(Boolean).join(" / ");
 }
 
 // The index's filters: type (the category), platform and year, each with the
@@ -115,7 +125,7 @@ function indexFilters(groups, vocabulary) {
     {
       id: "platform",
       label: "Platform",
-      options: [...vocabulary].filter(([tag]) => platforms.has(tag)).map(([tag, { label }]) => ({ value: tag, label })),
+      options: [...vocabulary].filter(([tag]) => platforms.has(tag)).map(([tag]) => ({ value: tag, label: platformLabel(tag, vocabulary) })),
     },
     { id: "year", label: "Year", options: [...years].sort().reverse().map((year) => ({ value: year, label: year })) },
   ].filter((filter) => filter.options.length > 1);

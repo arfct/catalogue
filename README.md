@@ -226,7 +226,7 @@ date only when it isn't `released` ("Beta", "In progress", "Retired"). An entry
 without a status counts as `wip`, and the checker warns.
 
 **Filters** sit to the left of the index: type (the category), platform (the
-platform tags) and year (from `date`). They come from the entries, so there is
+platform tags, with iOS and iPadOS as one) and year (from `date`). They come from the entries, so there is
 nothing to configure, and a filter with fewer than two values isn't shown. The
 choice is kept in the address (`?type=game&platform=ios,web`), so a filtered
 index can be linked to.
