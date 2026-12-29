@@ -188,7 +188,6 @@ main {
 .link-list a { color: inherit; text-underline-offset: 0.2em; }
 
 /* ─── Category groups on the index ──────────────────────────────────────── */
-.entry-group + .entry-group { margin-top: calc(var(--gap) * 3); }
 .entry-group__label {
   font-size: 0.875rem;
   font-weight: 600;
@@ -198,44 +197,96 @@ main {
   margin-bottom: var(--gap);
 }
 
-/* ─── Section contents on the index ─────────────────────────────────────── */
-/* With more than one category, a list of the sections with their entry
-   counts: a sticky right-hand column on wide screens, a line of links above
-   the grid on narrow ones. Empty groups are never rendered, so every link
-   has a target. */
-.index-toc__list {
-  list-style: none;
-  padding: 0;
-  font-size: 0.875rem;
-  line-height: 1.4;
-}
-.index-toc a { color: var(--text); text-decoration: none; }
-.index-toc a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
-.index-toc__count { color: var(--muted); font-variant-numeric: tabular-nums; }
+/* ─── Filters on the index ──────────────────────────────────────────────── */
+/* Type, platform and year: a sticky left-hand column on wide screens, a panel
+   behind a button above the grid on narrow ones. They need scripting, so
+   without it they are not shown and the index lists everything. */
+.index-groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--gap) * 3); }
+.index-groups [hidden] { display: none; }
 .entry-group[id] { scroll-margin-top: var(--gap); }
+.index-empty { color: var(--muted); }
+
+.index-filters { font-size: 0.875rem; line-height: 1.4; }
+.index-filters__bar { display: flex; align-items: baseline; gap: 0.75rem; }
+.index-filters__status { color: var(--muted); font-variant-numeric: tabular-nums; }
+.index-filters button {
+  font: inherit;
+  color: var(--text);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.index-filters .index-filters__clear { margin-left: auto; text-decoration: underline; text-underline-offset: 0.2em; }
+.index-filters__clear:disabled { visibility: hidden; }
+
+.index-filter { border: 0; min-width: 0; }
+.index-filter__label { font-weight: 600; margin-bottom: 0.375rem; }
+.index-filter__option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.1875rem 0;
+  cursor: pointer;
+}
+.index-filter__option input { flex: none; margin: 0; accent-color: var(--accent); cursor: inherit; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .index-filters { color-scheme: dark; }
+}
+.index-filter__count { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+.index-filter__option:hover .index-filter__name { text-decoration: underline; text-underline-offset: 0.2em; }
+.index-filter__option:has(:disabled) { opacity: 0.45; cursor: default; }
+.index-filter__option:has(:disabled) .index-filter__name { text-decoration: none; }
 
 @media (min-width: 64rem) {
-  .index-body--toc {
+  .index-body--filters {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 11rem;
+    grid-template-columns: 11rem minmax(0, 1fr);
     gap: calc(var(--gap) * 2);
     align-items: start;
   }
-  .index-body--toc .index-toc {
-    grid-column: 2;
-    grid-row: 1;
+  .index-filters {
     position: sticky;
-    top: var(--gap);
+    top: 0;
+    max-height: 100vh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    /* Room for focus rings, which the scrolling box would cut off. */
+    margin: calc(var(--gap) * -1) -0.5rem;
+    padding: var(--gap) 0.5rem;
   }
-  .index-toc__list { display: grid; gap: 0.5rem; }
+  .index-filters__toggle { display: none; }
+  .index-filters__panel { display: grid; gap: var(--gap); margin-top: 1rem; }
 }
 
 @media (max-width: 63.99rem) {
-  .index-toc { margin-bottom: calc(var(--gap) * 1.5); }
-  .index-toc__list { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+  .index-filters { margin-bottom: calc(var(--gap) * 1.5); }
+  .index-filters .index-filters__toggle {
+    padding: 0.375rem 0.875rem;
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+  }
+  .index-filters__panel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: var(--gap) calc(var(--gap) * 1.5);
+    margin-top: 1rem;
+  }
+  /* Years are short: several to a row under the other two. */
+  .index-filter--year {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+    column-gap: calc(var(--gap) * 1.5);
+  }
+  .index-filters__bar:has([aria-expanded="false"]) + .index-filters__panel { display: none; }
+  .index-filter__option { padding: 0.375rem 0; }
 }
 
-@media print { .index-toc { display: none; } }
+@media (scripting: none) {
+  .index-filters { display: none; }
+  .index-body--filters { display: block; }
+}
+@media print { .index-filters { display: none; } }
 
 /* ─── Index hero ─────────────────────────────────────────────────────────── */
 .index-hero {

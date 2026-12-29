@@ -81,6 +81,41 @@ function tagVocabulary({ base = path.join(__dirname, "../../tags.base.yml"), sit
   return tags;
 }
 
+// The year of an entry's date (YYYY-MM, YYYY, or a full date), "" without one.
+function entryYear(value) {
+  const text = value instanceof Date ? value.toISOString() : String(value ?? "");
+  return (text.match(/^\d{4}/) || [""])[0];
+}
+
+// The entry's tags that name a platform.
+function entryPlatforms(entryTags, vocabulary) {
+  return (entryTags || []).map(String).filter((tag) => vocabulary.get(tag)?.group === "platform");
+}
+
+// The index's filters: type (the category), platform and year, each with the
+// values its entries use and how many use each. Types keep the configured
+// order, platforms the order of the tag files, and years run newest first. A
+// filter with fewer than two values can't narrow anything, so it is left out.
+function indexFilters(groups, vocabulary) {
+  const entries = groups.flatMap((g) => g.entries);
+  const count = (values) => values.reduce((map, v) => map.set(v, (map.get(v) || 0) + 1), new Map());
+  const platforms = count(entries.flatMap((e) => entryPlatforms(e.data.tags, vocabulary)));
+  const years = count(entries.map((e) => entryYear(e.data.date)).filter(Boolean));
+  return [
+    { id: "type", label: "Type", options: groups.map((g) => ({ value: g.id, label: g.label, count: g.entries.length })) },
+    {
+      id: "platform",
+      label: "Platform",
+      options: [...vocabulary].filter(([tag]) => platforms.has(tag)).map(([tag, { label }]) => ({ value: tag, label, count: platforms.get(tag) })),
+    },
+    {
+      id: "year",
+      label: "Year",
+      options: [...years].sort(([a], [b]) => b.localeCompare(a)).map(([year, n]) => ({ value: year, label: year, count: n })),
+    },
+  ].filter((filter) => filter.options.length > 1);
+}
+
 // `contributors.yml` is optional: a map of GitHub login to {name, url, ...}.
 // Entries credit people by login; the build fills in the rest from here.
 function contributors(file = "contributors.yml") {
@@ -177,6 +212,9 @@ module.exports = {
   linkKinds,
   categories,
   tagVocabulary,
+  entryYear,
+  entryPlatforms,
+  indexFilters,
   contributors,
   GITHUB_LOGIN,
   resolveCredit,

@@ -216,6 +216,11 @@ module.exports = function (eleventyConfig) {
   const tags = schema.tagVocabulary();
   eleventyConfig.addFilter("tagLabel", (tag) => tags.get(String(tag))?.label || tag);
 
+  // The index's filters, and the values each card is matched on.
+  eleventyConfig.addFilter("indexFilters", (groups) => schema.indexFilters(groups, tags));
+  eleventyConfig.addFilter("entryPlatforms", (list) => schema.entryPlatforms(list, tags));
+  eleventyConfig.addFilter("entryYear", schema.entryYear);
+
   // A status as the index labels it: released, beta, wip or retired.
   // The index card's description: `summary`, else the body's opening
   // sentences. The card clamps it to two lines.

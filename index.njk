@@ -10,15 +10,30 @@ permalink: "{{ site.catalog_path }}"
 </div>
 
 {% set grouped = collections.entryGroups.length > 1 %}
-<div class="index-body{% if grouped %} index-body--toc{% endif %}">
-{% if grouped %}
-<nav class="index-toc" aria-label="Sections">
-  <ul class="index-toc__list">
-    {% for group in collections.entryGroups %}
-      <li><a href="#{{ group.id }}">{{ group.label }}</a> <span class="index-toc__count">{{ group.entries.length }}</span></li>
+{% set filters = collections.entryGroups | indexFilters %}
+<div class="index-body{% if filters.length %} index-body--filters{% endif %}">
+{% if filters.length %}
+<form class="index-filters" aria-label="Filters" autocomplete="off">
+  <div class="index-filters__bar">
+    <button type="button" class="index-filters__toggle" aria-expanded="false" aria-controls="index-filters-panel">Filters</button>
+    <output class="index-filters__status">{{ collections.entries.length }} of {{ collections.entries.length }}</output>
+    <button type="reset" class="index-filters__clear" disabled>Clear</button>
+  </div>
+  <div class="index-filters__panel" id="index-filters-panel">
+    {% for filter in filters %}
+      <fieldset class="index-filter index-filter--{{ filter.id }}">
+        <legend class="index-filter__label">{{ filter.label }}</legend>
+        {% for option in filter.options %}
+          <label class="index-filter__option">
+            <input type="checkbox" name="{{ filter.id }}" value="{{ option.value }}">
+            <span class="index-filter__name">{{ option.label }}</span>
+            <span class="index-filter__count">{{ option.count }}</span>
+          </label>
+        {% endfor %}
+      </fieldset>
     {% endfor %}
-  </ul>
-</nav>
+  </div>
+</form>
 {% endif %}
 <div class="index-groups">
 {% for group in collections.entryGroups %}
@@ -27,7 +42,7 @@ permalink: "{{ site.catalog_path }}"
   <div class="entry-grid">
     {% for entry in group.entries %}
       {% set firstMedia = entry.data.media[0] %}
-      <a href="{{ entry.url }}" class="entry-card">
+      <a href="{{ entry.url }}" class="entry-card" data-type="{{ group.id }}" data-platform="{{ entry.data.tags | entryPlatforms | join(" ") }}" data-year="{{ entry.data.date | entryYear }}">
         {% if firstMedia %}
           <div class="entry-card__thumb" style="view-transition-name: entry-{{ entry.fileSlug }}">
             <img
@@ -56,5 +71,10 @@ permalink: "{{ site.catalog_path }}"
   </div>
 </section>
 {% endfor %}
+{% if filters.length %}<p class="index-empty" hidden>Nothing matches these filters.</p>{% endif %}
 </div>
 </div>
+{# Inline, so filters in the address apply before the page first paints. #}
+{% if filters.length %}<script>
+{% include "index-filters.js" %}
+</script>{% endif %}
