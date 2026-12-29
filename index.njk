@@ -24,7 +24,7 @@ body_class: index
 <form class="index-filters" aria-label="Filters" autocomplete="off">
   <div class="index-filters__bar">
     <button type="button" class="index-filters__toggle" aria-expanded="false" aria-controls="index-filters-panel">Filters</button>
-    <output class="index-filters__status"><span class="index-filters__shown">{{ collections.entries.length }}</span> of <span class="index-filters__total">{{ collections.entries.length }}</span></output>
+    <output class="index-filters__status"></output>
     <button type="reset" class="index-filters__clear" disabled>Clear</button>
   </div>
   <div class="index-filters__panel" id="index-filters-panel">
@@ -35,7 +35,6 @@ body_class: index
           <label class="index-filter__option">
             <input type="checkbox" name="{{ filter.id }}" value="{{ option.value }}">
             <span class="index-filter__name" data-label="{{ option.label }}">{{ option.label }}</span>
-            <span class="index-filter__count">{{ option.count }}</span>
           </label>
         {% endfor %}
       </fieldset>
@@ -47,10 +46,7 @@ body_class: index
 {% for group in collections.entryGroups %}
 <section class="entry-group entry-group--{{ group.id }}"{% if grouped %} id="{{ group.id }}" aria-labelledby="{{ group.id }}-label"{% endif %}>
   {% if grouped %}
-  <header class="entry-group__head">
-    <h2 class="entry-group__label" id="{{ group.id }}-label">{{ group.label }}</h2>
-    <span class="entry-group__count">{{ group.entries.length }}</span>
-  </header>
+  <h2 class="entry-group__label" id="{{ group.id }}-label">{{ group.label }}</h2>
   {% endif %}
   <div class="entry-grid">
     {% for entry in group.entries %}

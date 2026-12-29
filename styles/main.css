@@ -188,24 +188,14 @@ main {
 .link-list a { color: inherit; text-underline-offset: 0.2em; }
 
 /* ─── Category groups on the index ──────────────────────────────────────── */
-/* The label and how many of the group's entries are showing. */
-.entry-group__head {
-  display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
-  margin-bottom: var(--gap);
-  font-size: 0.875rem;
-  color: var(--muted);
-}
-
 .entry-group__label {
-  font-size: inherit;
+  font-size: 0.875rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: var(--gap);
 }
-
-.entry-group__count { font-variant-numeric: tabular-nums; }
 
 /* ─── Filters on the index ──────────────────────────────────────────────── */
 /* Type, platform and year: a sticky left-hand column on wide screens, a panel
@@ -218,7 +208,8 @@ main {
 
 .index-filters { font-size: 0.875rem; line-height: 1.4; }
 .index-filters__bar { display: flex; align-items: baseline; gap: 0.75rem; }
-.index-filters__status { color: var(--muted); font-variant-numeric: tabular-nums; }
+/* For screen readers: how many entries a choice leaves. */
+.index-filters__status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .index-filters button {
   font: inherit;
   color: var(--text);
@@ -242,7 +233,6 @@ main {
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .index-filters { color-scheme: dark; }
 }
-.index-filter__count { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
 .index-filter__option:hover .index-filter__name { text-decoration: underline; text-underline-offset: 0.2em; }
 .index-filter__option:has(:disabled) { opacity: 0.45; cursor: default; }
 .index-filter__option:has(:disabled) .index-filter__name { text-decoration: none; }
@@ -265,7 +255,9 @@ main {
     padding: var(--gap) 0.5rem;
   }
   .index-filters__toggle { display: none; }
-  .index-filters__panel { display: grid; gap: var(--gap); margin-top: 1rem; }
+  /* Clear stands on the first label's line. */
+  .index-filters__bar { position: absolute; top: var(--gap); right: 0.5rem; }
+  .index-filters__panel { display: grid; gap: var(--gap); }
 }
 
 @media (max-width: 63.99rem) {

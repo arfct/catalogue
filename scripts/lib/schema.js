@@ -103,26 +103,21 @@ function entryPlatforms(entryTags, vocabulary) {
 }
 
 // The index's filters: type (the category), platform and year, each with the
-// values its entries use and how many use each. Types keep the configured
-// order, platforms the order of the tag files, and years run newest first. A
-// filter with fewer than two values can't narrow anything, so it is left out.
+// values its entries use. Types keep the configured order, platforms the order
+// of the tag files, and years run newest first. A filter with fewer than two
+// values can't narrow anything, so it is left out.
 function indexFilters(groups, vocabulary) {
   const entries = groups.flatMap((g) => g.entries);
-  const count = (values) => values.reduce((map, v) => map.set(v, (map.get(v) || 0) + 1), new Map());
-  const platforms = count(entries.flatMap((e) => entryPlatforms(e.data.tags, vocabulary)));
-  const years = count(entries.map((e) => entryYear(e.data.date)).filter(Boolean));
+  const platforms = new Set(entries.flatMap((e) => entryPlatforms(e.data.tags, vocabulary)));
+  const years = new Set(entries.map((e) => entryYear(e.data.date)).filter(Boolean));
   return [
-    { id: "type", label: "Type", options: groups.map((g) => ({ value: g.id, label: g.label, count: g.entries.length })) },
+    { id: "type", label: "Type", options: groups.map((g) => ({ value: g.id, label: g.label })) },
     {
       id: "platform",
       label: "Platform",
-      options: [...vocabulary].filter(([tag]) => platforms.has(tag)).map(([tag, { label }]) => ({ value: tag, label, count: platforms.get(tag) })),
+      options: [...vocabulary].filter(([tag]) => platforms.has(tag)).map(([tag, { label }]) => ({ value: tag, label })),
     },
-    {
-      id: "year",
-      label: "Year",
-      options: [...years].sort(([a], [b]) => b.localeCompare(a)).map(([year, n]) => ({ value: year, label: year, count: n })),
-    },
+    { id: "year", label: "Year", options: [...years].sort().reverse().map((year) => ({ value: year, label: year })) },
   ].filter((filter) => filter.options.length > 1);
 }
 

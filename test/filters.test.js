@@ -20,18 +20,18 @@ test("a date reads in words, with no more than the entry states", () => {
   assert.strictEqual(schema.entryDateText(undefined), "");
 });
 
-test("filters list the values in use, with counts, in order", () => {
+test("filters list the values in use, in order", () => {
   const groups = [
     { id: "product", label: "Products", entries: [entry("2024-06", ["android", "web", "time"]), entry(2016, ["web"])] },
     { id: "game", label: "Games", entries: [entry("2026-01", ["game", "web"]), entry("2026-02")] },
   ];
   const [type, platform, year] = schema.indexFilters(groups, vocabulary);
-  assert.deepStrictEqual(type.options.map((o) => [o.value, o.count]), [["product", 2], ["game", 2]]);
+  assert.deepStrictEqual(type.options.map((o) => o.value), ["product", "game"]);
   assert.deepStrictEqual(platform.options, [
-    { value: "web", label: "Web", count: 3 },
-    { value: "android", label: "Android", count: 1 },
+    { value: "web", label: "Web" },
+    { value: "android", label: "Android" },
   ]);
-  assert.deepStrictEqual(year.options.map((o) => [o.value, o.count]), [["2026", 2], ["2024", 1], ["2016", 1]]);
+  assert.deepStrictEqual(year.options.map((o) => o.value), ["2026", "2024", "2016"]);
 });
 
 test("a filter with fewer than two values is left out", () => {
