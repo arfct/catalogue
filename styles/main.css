@@ -188,14 +188,24 @@ main {
 .link-list a { color: inherit; text-underline-offset: 0.2em; }
 
 /* ─── Category groups on the index ──────────────────────────────────────── */
-.entry-group__label {
+/* The label and how many of the group's entries are showing. */
+.entry-group__head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-bottom: var(--gap);
   font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.entry-group__label {
+  font-size: inherit;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: var(--gap);
 }
+
+.entry-group__count { font-variant-numeric: tabular-nums; }
 
 /* ─── Filters on the index ──────────────────────────────────────────────── */
 /* Type, platform and year: a sticky left-hand column on wide screens, a panel
@@ -354,25 +364,39 @@ body:has(.index-hero) .site-header { display: none; }
   transform: scale(1.02);
 }
 
-/* Card text: date, status and tags on one line, the title under it, and the
-   icon to their right at the height of those two rows; then two lines of
-   description across the full width. */
+/* Card text, as a caption under the image: the title, the date and status
+   under it, and the icon to their right at the height of those two rows; then
+   two lines of description and the tags across the full width. */
 .entry-card__meta {
   --card-line: calc(0.625rem * 1.4);
   --card-title: calc(1rem * 1.3);
-  --card-gap: 0.25rem;
+  --card-gap: 0.125rem;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "line icon" "title icon" "desc desc";
+  grid-template-areas: "title icon" "line icon" "desc desc" "tags tags";
   column-gap: 0.75rem;
 }
 
+/* Date and status: small capitals, like the tags. The status (only when it
+   isn't released) follows the date; .entry-card__status--<status> is left
+   for sites. */
 .entry-card__line {
   grid-area: line;
-  flex-wrap: nowrap;
-  overflow: hidden;
-  white-space: nowrap;
-  margin-bottom: var(--card-gap);
+  margin-top: var(--card-gap);
+  font-size: 0.625rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.entry-card__status::before {
+  content: "\00B7";
+  display: inline-block;
+  width: 1.25em;
+  text-align: center;
+  letter-spacing: 0;
 }
 
 .entry-card__title {
@@ -405,10 +429,8 @@ body:has(.index-hero) .site-header { display: none; }
   overflow: hidden;
 }
 
-/* The status (after the date, only when it isn't released) is styled as one
-   more item in the tag line; .entry-card__status--<status> is left for sites. */
-
-/* Tags: one line of small capitals above the title, on cards and entries. */
+/* Tags: small capitals, under a card's description and above an entry's
+   title. They wrap rather than being cut. */
 .tag-line {
   list-style: none;
   padding: 0;
@@ -431,16 +453,7 @@ body:has(.index-hero) .site-header { display: none; }
   letter-spacing: 0;
 }
 
-/* On index cards the tags keep to one line; what doesn't fit is cut with an
-   ellipsis. Block and inline instead of flex, because text-overflow applies
-   only to inline content. */
-.entry-card__line {
-  display: block;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.entry-card__line li { display: inline; }
+.entry-card__tags { grid-area: tags; margin-top: 0.5rem; }
 
 .entry__tags { margin-bottom: calc(var(--gap) * -1); }
 

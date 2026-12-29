@@ -87,6 +87,16 @@ function entryYear(value) {
   return (text.match(/^\d{4}/) || [""])[0];
 }
 
+// An entry's date in words: "December 2026" for YYYY-MM, the year alone for
+// YYYY. Nothing is added that the entry doesn't state.
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+function entryDateText(value) {
+  const text = value instanceof Date ? value.toISOString().slice(0, 7) : String(value ?? "");
+  const [, year, month] = text.match(/^(\d{4})(?:-(\d{2}))?/) || [];
+  if (!year) return text;
+  return MONTHS[Number(month) - 1] ? `${MONTHS[Number(month) - 1]} ${year}` : year;
+}
+
 // The entry's tags that name a platform.
 function entryPlatforms(entryTags, vocabulary) {
   return (entryTags || []).map(String).filter((tag) => vocabulary.get(tag)?.group === "platform");
@@ -215,6 +225,7 @@ module.exports = {
   entryYear,
   entryPlatforms,
   indexFilters,
+  entryDateText,
   contributors,
   GITHUB_LOGIN,
   resolveCredit,

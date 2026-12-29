@@ -12,6 +12,14 @@ test("the year is read from every form a date takes", () => {
   assert.strictEqual(schema.entryYear(undefined), "");
 });
 
+test("a date reads in words, with no more than the entry states", () => {
+  assert.strictEqual(schema.entryDateText("2026-12"), "December 2026");
+  assert.strictEqual(schema.entryDateText(2016), "2016");
+  assert.strictEqual(schema.entryDateText("2020"), "2020");
+  assert.strictEqual(schema.entryDateText(new Date(Date.UTC(2024, 5, 1))), "June 2024");
+  assert.strictEqual(schema.entryDateText(undefined), "");
+});
+
 test("filters list the values in use, with counts, in order", () => {
   const groups = [
     { id: "product", label: "Products", entries: [entry("2024-06", ["android", "web", "time"]), entry(2016, ["web"])] },

@@ -7,7 +7,7 @@
   const cards = [...document.querySelectorAll(".entry-card")];
   const groups = [...document.querySelectorAll(".entry-group")];
   const toggle = form.querySelector(".index-filters__toggle");
-  const status = form.querySelector(".index-filters__status");
+  const shownCount = form.querySelector(".index-filters__shown");
   const clear = form.querySelector(".index-filters__clear");
   const empty = document.querySelector(".index-empty");
   const inputs = [...form.querySelectorAll("input")];
@@ -26,15 +26,22 @@
       card.hidden = !matches(card, choice);
       if (!card.hidden) shown += 1;
     }
-    for (const group of groups) group.hidden = !group.querySelector(".entry-card:not([hidden])");
+    for (const group of groups) {
+      const count = group.querySelectorAll(".entry-card:not([hidden])").length;
+      const label = group.querySelector(".entry-group__count");
+      group.hidden = !count;
+      if (label) label.textContent = count;
+    }
     // Each count is what the value would show given the other filters.
     for (const input of inputs) {
       const count = cards.filter((card) => matches(card, choice, input.name) && values.get(card)[input.name].includes(input.value)).length;
-      input.closest("label").querySelector(".index-filter__count").textContent = count;
+      const label = input.closest("label").querySelector(".index-filter__count");
+      label.textContent = count;
+      label.classList.toggle("index-filter__count--none", !count);
       input.disabled = !count && !input.checked;
     }
     const active = inputs.filter((input) => input.checked).length;
-    status.textContent = `${shown} of ${cards.length}`;
+    shownCount.textContent = shown;
     toggle.textContent = active ? `Filters (${active})` : "Filters";
     clear.disabled = !active;
     empty.hidden = shown > 0;

@@ -37,6 +37,7 @@ module.exports = function (eleventyConfig) {
     config.entry_path = path(config.entry_path, "/p/");
     config.home_path = path(config.home_path, "/");
     config.nav = Array.isArray(config.nav) ? config.nav : [];
+    config.index_fonts = Array.isArray(config.index_fonts) ? config.index_fonts : [];
     config.categories = schema.categories(config);
     config.link_kinds = schema.linkKinds(config);
 
@@ -235,6 +236,9 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addFilter("entryDate", (value) =>
     value instanceof Date ? value.toISOString().slice(0, 7) : String(value ?? "")
   );
+
+  // The same date in words for the index: "December 2026", or the bare year.
+  eleventyConfig.addFilter("entryDateText", schema.entryDateText);
 
   // `links` in the order the site lists link kinds, with their labels.
   eleventyConfig.addFilter("entryLinks", function (links) {

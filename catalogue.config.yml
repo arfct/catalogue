@@ -26,6 +26,11 @@ accent_color: "#1a1a1a"
 #   colors: { background: "#ffffff", text: "#1a1a1a", muted: "#767676", panel: "#f2f2f2" }
 # wordmark: img/wordmark.svg  # the site's wordmark, signing the X cards (else the title)
 
+# Typefaces for the index page (Google Fonts css2 family specs), to style in
+# styles/custom.css under body.index. None by default.
+# index_fonts:
+#   - "Inter:wght@400;600"
+
 # Where things live. The defaults put the catalogue index at the site root and
 # each entry at /p/<slug>/. Set catalog_path to mount the catalogue elsewhere
 # (e.g. /work/) when a homepage page owns /.
