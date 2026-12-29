@@ -1,33 +1,57 @@
 ---
 layout: layout.njk
 permalink: "{{ site.catalog_path }}"
+body_class: index
 ---
+{# body.index lets a site's custom.css scope its look to this page. The
+   heading is the title in type, or the image named by `index_logo` in
+   catalogue.config.yml, with the title as its text alternative. #}
 <div class="index-hero">
+  {% if site.index_logo %}
+  <h1 class="index-hero__name index-hero__name--logo"><img src="/{{ site.index_logo }}" alt="{{ site.title }}"></h1>
+  {% else %}
   <h1 class="index-hero__name">{{ site.title }}</h1>
+  {% endif %}
   {% if site.description %}
     <p class="index-hero__desc">{{ site.description }}</p>
   {% endif %}
 </div>
 
 {% set grouped = collections.entryGroups.length > 1 %}
-<div class="index-body{% if grouped %} index-body--toc{% endif %}">
-{% if grouped %}
-<nav class="index-toc" aria-label="Sections">
-  <ul class="index-toc__list">
-    {% for group in collections.entryGroups %}
-      <li><a href="#{{ group.id }}">{{ group.label }}</a> <span class="index-toc__count">{{ group.entries.length }}</span></li>
+{% set filters = collections.entryGroups | indexFilters %}
+<div class="index-body{% if filters.length %} index-body--filters{% endif %}">
+{% if filters.length %}
+<form class="index-filters" aria-label="Filters" autocomplete="off">
+  <div class="index-filters__bar">
+    <button type="button" class="index-filters__toggle" aria-expanded="false" aria-controls="index-filters-panel">Filters</button>
+    <output class="index-filters__status"></output>
+    <button type="reset" class="index-filters__clear" disabled>Clear</button>
+  </div>
+  <div class="index-filters__panel" id="index-filters-panel">
+    {% for filter in filters %}
+      <fieldset class="index-filter index-filter--{{ filter.id }}">
+        <legend class="index-filter__label">{{ filter.label }}</legend>
+        {% for option in filter.options %}
+          <label class="index-filter__option">
+            <input type="checkbox" name="{{ filter.id }}" value="{{ option.value }}">
+            <span class="index-filter__name" data-label="{{ option.label }}">{{ option.label }}</span>
+          </label>
+        {% endfor %}
+      </fieldset>
     {% endfor %}
-  </ul>
-</nav>
+  </div>
+</form>
 {% endif %}
 <div class="index-groups">
 {% for group in collections.entryGroups %}
 <section class="entry-group entry-group--{{ group.id }}"{% if grouped %} id="{{ group.id }}" aria-labelledby="{{ group.id }}-label"{% endif %}>
-  {% if grouped %}<h2 class="entry-group__label" id="{{ group.id }}-label">{{ group.label }}</h2>{% endif %}
+  {% if grouped %}
+  <h2 class="entry-group__label" id="{{ group.id }}-label">{{ group.label }}</h2>
+  {% endif %}
   <div class="entry-grid">
     {% for entry in group.entries %}
       {% set firstMedia = entry.data.media[0] %}
-      <a href="{{ entry.url }}" class="entry-card">
+      <a href="{{ entry.url }}" class="entry-card" data-type="{{ group.id }}" data-platform="{{ entry.data.tags | entryPlatforms | join(" ") }}" data-year="{{ entry.data.date | entryYear }}">
         {% if firstMedia %}
           <div class="entry-card__thumb" style="view-transition-name: entry-{{ entry.fileSlug }}">
             <img
@@ -38,23 +62,34 @@ permalink: "{{ site.catalog_path }}"
           </div>
         {% endif %}
         {% set status = entry.data.status or "wip" %}
+        {# Caption: title, then date and status, the icon beside those two
+           rows, the summary, and the tags. #}
         <div class="entry-card__meta">
-          <ul class="tag-line entry-card__line">
-            <li class="entry-card__date">{{ entry.data.date | entryDate }}</li>
-            {% if status != "released" %}<li class="entry-card__status entry-card__status--{{ status }}">{{ status | statusLabel }}</li>{% endif %}
+          <{{ "h3" if grouped else "h2" }} class="entry-card__title">{{ entry.data.title }}</{{ "h3" if grouped else "h2" }}>
+          <p class="entry-card__line">
+            <time class="entry-card__date" datetime="{{ entry.data.date | entryDate }}">{{ entry.data.date | entryDateText }}</time>
+            {%- if status != "released" %}<span class="entry-card__status entry-card__status--{{ status }}">{{ status | statusLabel }}</span>{% endif %}
+          </p>
+          {% if entry.data.icon_macos %}<img class="entry-card__icon app-icon app-icon--macos" src="{{ entry.data.icon_macos | mediaUrl }}" alt="" width="40" height="40" loading="lazy">{% elif entry.data.icon %}<img class="entry-card__icon app-icon app-icon--{{ entry.data.icon_shape or 'squircle' }}" src="{{ entry.data.icon | mediaUrl }}" alt="" width="40" height="40" loading="lazy">{% endif %}
+          {% set blurb = entry | cardSummary %}
+          {% if blurb %}<p class="entry-card__desc">{{ blurb }}</p>{% endif %}
+          {% if entry.data.tags.length %}
+          <ul class="tag-line entry-card__tags">
             {% for tag in entry.data.tags %}
               <li>{{ tag | tagLabel }}</li>
             {% endfor %}
           </ul>
-          <h2 class="entry-card__title">{{ entry.data.title }}</h2>
-          {% if entry.data.icon_macos %}<img class="entry-card__icon app-icon app-icon--macos" src="{{ entry.data.icon_macos | mediaUrl }}" alt="" width="40" height="40" loading="lazy">{% elif entry.data.icon %}<img class="entry-card__icon app-icon app-icon--{{ entry.data.icon_shape or 'squircle' }}" src="{{ entry.data.icon | mediaUrl }}" alt="" width="40" height="40" loading="lazy">{% endif %}
-          {% set blurb = entry | cardSummary %}
-          {% if blurb %}<p class="entry-card__desc">{{ blurb }}</p>{% endif %}
+          {% endif %}
         </div>
       </a>
     {% endfor %}
   </div>
 </section>
 {% endfor %}
+{% if filters.length %}<p class="index-empty" hidden>Nothing matches these filters.</p>{% endif %}
 </div>
 </div>
+{# Inline, so filters in the address apply before the page first paints. #}
+{% if filters.length %}<script>
+{% include "index-filters.js" %}
+</script>{% endif %}

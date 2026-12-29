@@ -188,7 +188,6 @@ main {
 .link-list a { color: inherit; text-underline-offset: 0.2em; }
 
 /* ─── Category groups on the index ──────────────────────────────────────── */
-.entry-group + .entry-group { margin-top: calc(var(--gap) * 3); }
 .entry-group__label {
   font-size: 0.875rem;
   font-weight: 600;
@@ -198,44 +197,98 @@ main {
   margin-bottom: var(--gap);
 }
 
-/* ─── Section contents on the index ─────────────────────────────────────── */
-/* With more than one category, a list of the sections with their entry
-   counts: a sticky right-hand column on wide screens, a line of links above
-   the grid on narrow ones. Empty groups are never rendered, so every link
-   has a target. */
-.index-toc__list {
-  list-style: none;
-  padding: 0;
-  font-size: 0.875rem;
-  line-height: 1.4;
-}
-.index-toc a { color: var(--text); text-decoration: none; }
-.index-toc a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
-.index-toc__count { color: var(--muted); font-variant-numeric: tabular-nums; }
+/* ─── Filters on the index ──────────────────────────────────────────────── */
+/* Type, platform and year: a sticky left-hand column on wide screens, a panel
+   behind a button above the grid on narrow ones. They need scripting, so
+   without it they are not shown and the index lists everything. */
+.index-groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--gap) * 3); }
+.index-groups [hidden] { display: none; }
 .entry-group[id] { scroll-margin-top: var(--gap); }
+.index-empty { color: var(--muted); }
+
+.index-filters { font-size: 0.875rem; line-height: 1.4; }
+.index-filters__bar { display: flex; align-items: baseline; gap: 0.75rem; }
+/* For screen readers: how many entries a choice leaves. */
+.index-filters__status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.index-filters button {
+  font: inherit;
+  color: var(--text);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.index-filters .index-filters__clear { margin-left: auto; text-decoration: underline; text-underline-offset: 0.2em; }
+.index-filters__clear:disabled { visibility: hidden; }
+
+.index-filter { border: 0; min-width: 0; }
+.index-filter__label { font-weight: 600; margin-bottom: 0.375rem; }
+.index-filter__option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.1875rem 0;
+  cursor: pointer;
+}
+.index-filter__option input { flex: none; margin: 0; accent-color: var(--accent); cursor: inherit; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .index-filters { color-scheme: dark; }
+}
+.index-filter__option:hover .index-filter__name { text-decoration: underline; text-underline-offset: 0.2em; }
+.index-filter__option:has(:disabled) { opacity: 0.45; cursor: default; }
+.index-filter__option:has(:disabled) .index-filter__name { text-decoration: none; }
 
 @media (min-width: 64rem) {
-  .index-body--toc {
+  .index-body--filters {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 11rem;
+    grid-template-columns: 11rem minmax(0, 1fr);
     gap: calc(var(--gap) * 2);
     align-items: start;
   }
-  .index-body--toc .index-toc {
-    grid-column: 2;
-    grid-row: 1;
+  .index-filters {
     position: sticky;
-    top: var(--gap);
+    top: 0;
+    max-height: 100vh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    /* Room for focus rings, which the scrolling box would cut off. */
+    margin: calc(var(--gap) * -1) -0.5rem;
+    padding: var(--gap) 0.5rem;
   }
-  .index-toc__list { display: grid; gap: 0.5rem; }
+  .index-filters__toggle { display: none; }
+  /* Clear stands on the first label's line. */
+  .index-filters__bar { position: absolute; top: var(--gap); right: 0.5rem; }
+  .index-filters__panel { display: grid; gap: var(--gap); }
 }
 
 @media (max-width: 63.99rem) {
-  .index-toc { margin-bottom: calc(var(--gap) * 1.5); }
-  .index-toc__list { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+  .index-filters { margin-bottom: calc(var(--gap) * 1.5); }
+  .index-filters .index-filters__toggle {
+    padding: 0.375rem 0.875rem;
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+  }
+  .index-filters__panel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: var(--gap) calc(var(--gap) * 1.5);
+    margin-top: 1rem;
+  }
+  /* Years are short: several to a row under the other two. */
+  .index-filter--year {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+    column-gap: calc(var(--gap) * 1.5);
+  }
+  .index-filters__bar:has([aria-expanded="false"]) + .index-filters__panel { display: none; }
+  .index-filter__option { padding: 0.375rem 0; }
 }
 
-@media print { .index-toc { display: none; } }
+@media (scripting: none) {
+  .index-filters { display: none; }
+  .index-body--filters { display: block; }
+}
+@media print { .index-filters { display: none; } }
 
 /* ─── Index hero ─────────────────────────────────────────────────────────── */
 .index-hero {
@@ -259,6 +312,10 @@ main {
   color: var(--muted);
   max-width: 48rem;
 }
+
+/* A logo in place of the name (`index_logo` in catalogue.config.yml). */
+.index-hero__name--logo { font-size: inherit; line-height: 0; letter-spacing: 0; }
+.index-hero__name--logo img { height: clamp(3rem, 8vw, 6rem); width: auto; }
 
 /* Hide the small site-header link on the index — the hero replaces it */
 body:has(.index-hero) .site-header { display: none; }
@@ -303,25 +360,39 @@ body:has(.index-hero) .site-header { display: none; }
   transform: scale(1.02);
 }
 
-/* Card text: date, status and tags on one line, the title under it, and the
-   icon to their right at the height of those two rows; then two lines of
-   description across the full width. */
+/* Card text, as a caption under the image: the title, the date and status
+   under it, and the icon to their right at the height of those two rows; then
+   two lines of description and the tags across the full width. */
 .entry-card__meta {
   --card-line: calc(0.625rem * 1.4);
   --card-title: calc(1rem * 1.3);
-  --card-gap: 0.25rem;
+  --card-gap: 0.125rem;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "line icon" "title icon" "desc desc";
+  grid-template-areas: "title icon" "line icon" "desc desc" "tags tags";
   column-gap: 0.75rem;
 }
 
+/* Date and status: small capitals, like the tags. The status (only when it
+   isn't released) follows the date; .entry-card__status--<status> is left
+   for sites. */
 .entry-card__line {
   grid-area: line;
-  flex-wrap: nowrap;
-  overflow: hidden;
-  white-space: nowrap;
-  margin-bottom: var(--card-gap);
+  margin-top: var(--card-gap);
+  font-size: 0.625rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.entry-card__status::before {
+  content: "\00B7";
+  display: inline-block;
+  width: 1.25em;
+  text-align: center;
+  letter-spacing: 0;
 }
 
 .entry-card__title {
@@ -354,10 +425,8 @@ body:has(.index-hero) .site-header { display: none; }
   overflow: hidden;
 }
 
-/* The status (after the date, only when it isn't released) is styled as one
-   more item in the tag line; .entry-card__status--<status> is left for sites. */
-
-/* Tags: one line of small capitals above the title, on cards and entries. */
+/* Tags: small capitals, under a card's description and above an entry's
+   title. They wrap rather than being cut. */
 .tag-line {
   list-style: none;
   padding: 0;
@@ -380,16 +449,7 @@ body:has(.index-hero) .site-header { display: none; }
   letter-spacing: 0;
 }
 
-/* On index cards the tags keep to one line; what doesn't fit is cut with an
-   ellipsis. Block and inline instead of flex, because text-overflow applies
-   only to inline content. */
-.entry-card__line {
-  display: block;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.entry-card__line li { display: inline; }
+.entry-card__tags { grid-area: tags; margin-top: 0.5rem; }
 
 .entry__tags { margin-bottom: calc(var(--gap) * -1); }
 

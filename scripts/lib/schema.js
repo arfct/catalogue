@@ -81,6 +81,56 @@ function tagVocabulary({ base = path.join(__dirname, "../../tags.base.yml"), sit
   return tags;
 }
 
+// The year of an entry's date (YYYY-MM, YYYY, or a full date), "" without one.
+function entryYear(value) {
+  const text = value instanceof Date ? value.toISOString() : String(value ?? "");
+  return (text.match(/^\d{4}/) || [""])[0];
+}
+
+// An entry's date in words: "December 2026" for YYYY-MM, the year alone for
+// YYYY. Nothing is added that the entry doesn't state.
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+function entryDateText(value) {
+  const text = value instanceof Date ? value.toISOString().slice(0, 7) : String(value ?? "");
+  const [, year, month] = text.match(/^(\d{4})(?:-(\d{2}))?/) || [];
+  if (!year) return text;
+  return MONTHS[Number(month) - 1] ? `${MONTHS[Number(month) - 1]} ${year}` : year;
+}
+
+// Platforms the index filters as one: the first tag stands for them all.
+const FILTERED_TOGETHER = [["ios", "ipados"]];
+
+// The platforms an entry is filtered by, from its tags.
+function entryPlatforms(entryTags, vocabulary) {
+  const platforms = (entryTags || []).map(String).filter((tag) => vocabulary.get(tag)?.group === "platform");
+  return [...new Set(platforms.map((tag) => FILTERED_TOGETHER.find((set) => set.includes(tag))?.[0] || tag))];
+}
+
+// A platform's label in the filters: "iOS / iPadOS" for ones filtered as one.
+function platformLabel(tag, vocabulary) {
+  const set = FILTERED_TOGETHER.find(([first]) => first === tag) || [tag];
+  return set.map((t) => vocabulary.get(t)?.label).filter(Boolean).join(" / ");
+}
+
+// The index's filters: type (the category), platform and year, each with the
+// values its entries use. Types keep the configured order, platforms the order
+// of the tag files, and years run newest first. A filter with fewer than two
+// values can't narrow anything, so it is left out.
+function indexFilters(groups, vocabulary) {
+  const entries = groups.flatMap((g) => g.entries);
+  const platforms = new Set(entries.flatMap((e) => entryPlatforms(e.data.tags, vocabulary)));
+  const years = new Set(entries.map((e) => entryYear(e.data.date)).filter(Boolean));
+  return [
+    { id: "type", label: "Type", options: groups.map((g) => ({ value: g.id, label: g.label })) },
+    {
+      id: "platform",
+      label: "Platform",
+      options: [...vocabulary].filter(([tag]) => platforms.has(tag)).map(([tag]) => ({ value: tag, label: platformLabel(tag, vocabulary) })),
+    },
+    { id: "year", label: "Year", options: [...years].sort().reverse().map((year) => ({ value: year, label: year })) },
+  ].filter((filter) => filter.options.length > 1);
+}
+
 // `contributors.yml` is optional: a map of GitHub login to {name, url, ...}.
 // Entries credit people by login; the build fills in the rest from here.
 function contributors(file = "contributors.yml") {
@@ -177,6 +227,10 @@ module.exports = {
   linkKinds,
   categories,
   tagVocabulary,
+  entryYear,
+  entryPlatforms,
+  indexFilters,
+  entryDateText,
   contributors,
   GITHUB_LOGIN,
   resolveCredit,
