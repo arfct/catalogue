@@ -3,10 +3,15 @@ layout: layout.njk
 permalink: "{{ site.catalog_path }}"
 body_class: index
 ---
-{# Fonts for this page come from `index_fonts` in catalogue.config.yml (see
-   index.11tydata.js); body.index lets a site's custom.css scope its look. #}
+{# body.index lets a site's custom.css scope its look to this page. The
+   heading is the title in type, or the image named by `index_logo` in
+   catalogue.config.yml, with the title as its text alternative. #}
 <div class="index-hero">
+  {% if site.index_logo %}
+  <h1 class="index-hero__name index-hero__name--logo"><img src="/{{ site.index_logo }}" alt="{{ site.title }}"></h1>
+  {% else %}
   <h1 class="index-hero__name">{{ site.title }}</h1>
+  {% endif %}
   {% if site.description %}
     <p class="index-hero__desc">{{ site.description }}</p>
   {% endif %}
@@ -29,7 +34,7 @@ body_class: index
         {% for option in filter.options %}
           <label class="index-filter__option">
             <input type="checkbox" name="{{ filter.id }}" value="{{ option.value }}">
-            <span class="index-filter__name">{{ option.label }}</span>
+            <span class="index-filter__name" data-label="{{ option.label }}">{{ option.label }}</span>
             <span class="index-filter__count">{{ option.count }}</span>
           </label>
         {% endfor %}

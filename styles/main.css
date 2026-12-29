@@ -321,6 +321,10 @@ main {
   max-width: 48rem;
 }
 
+/* A logo in place of the name (`index_logo` in catalogue.config.yml). */
+.index-hero__name--logo { font-size: inherit; line-height: 0; letter-spacing: 0; }
+.index-hero__name--logo img { height: clamp(3rem, 8vw, 6rem); width: auto; }
+
 /* Hide the small site-header link on the index — the hero replaces it */
 body:has(.index-hero) .site-header { display: none; }
 

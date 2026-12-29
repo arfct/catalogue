@@ -35,9 +35,7 @@
     // Each count is what the value would show given the other filters.
     for (const input of inputs) {
       const count = cards.filter((card) => matches(card, choice, input.name) && values.get(card)[input.name].includes(input.value)).length;
-      const label = input.closest("label").querySelector(".index-filter__count");
-      label.textContent = count;
-      label.classList.toggle("index-filter__count--none", !count);
+      input.closest("label").querySelector(".index-filter__count").textContent = count;
       input.disabled = !count && !input.checked;
     }
     const active = inputs.filter((input) => input.checked).length;
